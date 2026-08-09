@@ -1,0 +1,79 @@
+@page "/connectfour"
+
+<h3>Connect Four</h3>
+
+<div class="board">
+    @for (int row = 0; row < Rows; row++)
+    {
+        <div class="row">
+            @for (int col = 0; col < Cols; col++)
+            {
+                <div class="cell" @onclick="() => DropPiece(col)">
+                    @board[row, col]
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<p>@status</p>
+
+@code {
+    private const int Rows = 6;
+    private const int Cols = 7;
+    private string[,] board = new string[Rows, Cols];
+    private string currentPlayer = "X";
+    private string status = "Player X's turn";
+
+    private void DropPiece(int col)
+    {
+        for (int row = Rows - 1; row >= 0; row--)
+        {
+            if (string.IsNullOrEmpty(board[row, col]))
+            {
+                board[row, col] = currentPlayer;
+                if (CheckWin(row, col))
+                {
+                    status = $"Player {currentPlayer} wins!";
+                }
+                else
+                {
+                    currentPlayer = currentPlayer == "X" ? "O" : "X";
+                    status = $"Player {currentPlayer}'s turn";
+                }
+                break;
+            }
+        }
+    }
+
+    private bool CheckWin(int row, int col)
+    {
+        return CheckDirection(row, col, 1, 0) || // vertical
+               CheckDirection(row, col, 0, 1) || // horizontal
+               CheckDirection(row, col, 1, 1) || // diagonal down-right
+               CheckDirection(row, col, 1, -1);  // diagonal down-left
+    }
+
+    private bool CheckDirection(int row, int col, int dRow, int dCol)
+    {
+        int count = 1;
+        count += CountPieces(row, col, dRow, dCol);
+        count += CountPieces(row, col, -dRow, -dCol);
+        return count >= 4;
+    }
+
+    private int CountPieces(int row, int col, int dRow, int dCol)
+    {
+        int r = row + dRow;
+        int c = col + dCol;
+        int count = 0;
+
+        while (r >= 0 && r < Rows && c >= 0 && c < Cols && board[r, c] == currentPlayer)
+        {
+            count++;
+            r += dRow;
+            c += dCol;
+        }
+        return count;
+    }
+}
